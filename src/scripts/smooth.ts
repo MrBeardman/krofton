@@ -1,7 +1,7 @@
 /**
  * Every change of the page's layout goes through here, so that nothing jumps (FLIP, transform and opacity only).
  * What may move: the children of every [data-flow] inside `root`, and whatever follows `root` on the page.
- * New blocks fade in, removed ones fade out where they stood. Interruptible; reduced motion and keyboard only fade.
+ * New blocks fade in, removed ones fade out where they stood. Interruptible; mouse and keyboard alike, reduced motion only fades.
  * [data-flow-box] = a card with its own background: its lower edge moves with the content.
  */
 const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
@@ -10,12 +10,8 @@ const OUT = 120;
 const ID = 'flow';
 const leaving = new Map<HTMLElement, () => void>();
 
-/** html[data-keys] while the visitor works with the keyboard (site.css reads it too). */
 const page = document.documentElement;
-addEventListener('keydown', () => page.toggleAttribute('data-keys', true), true);
-addEventListener('pointerdown', () => page.toggleAttribute('data-keys', false), true);
-
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || page.hasAttribute('data-keys');
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const shown = (el: Element) => el.getClientRects().length > 0;
 const near = (r: DOMRect) => r.bottom > -200 && r.top < innerHeight + 200;
 
@@ -171,7 +167,7 @@ export function smooth(root: HTMLElement, change: () => void) {
     const w = new DOMRect(r.x + s.x, r.y + s.y, r.width, r.height);
     if (!near(r) && !near(w)) continue;
     // from far away it would only flash by
-    const far = Math.abs(y) > innerHeight * 1.2;
+    const far = Math.abs(y) > innerHeight * 1.2 || Math.abs(x) > innerWidth * 0.6;
     plays.push([
       el,
       far ? [{ opacity: 0 }, {}] : [{ transform: `translate(${x}px, ${y}px)` }, {}],
