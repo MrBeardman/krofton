@@ -36,7 +36,7 @@ import { projectGroups, nb } from '../../data/site';
           </button>
         ))}
       </div>
-      <div class="kr-tabs__panels">
+      <div class="kr-tabs__panels" data-flow>
         {projectGroups.map((g, i) => (
           <div
             class="kr-tabs__panel"
@@ -138,13 +138,9 @@ import { projectGroups, nb } from '../../data/site';
     margin: 24px 0;
     color: var(--ink-2);
   }
+  /* the panel keeps its own top margin while another one fades out */
   .kr-tabs__panel:not([hidden]) {
-    animation: kr-fade 180ms var(--ease-out);
-  }
-  @keyframes kr-fade {
-    from {
-      opacity: 0;
-    }
+    display: flow-root;
   }
   .kr-cards {
     display: grid;

@@ -2,6 +2,8 @@
  * Site behaviour: reveals, mobile drawer, pausing decorative loops off screen, project tabs, enquiry form.
  */
 
+import { foldable, smooth, status } from './smooth';
+
 function reveals() {
   const els = document.querySelectorAll<HTMLElement>('[data-reveal], [data-art]');
   const io = new IntersectionObserver(
@@ -66,7 +68,7 @@ function tabs() {
       b.tabIndex = on ? 0 : -1;
       if (on && focus) b.focus();
     });
-    panels.forEach((p) => (p.hidden = p.dataset.panel !== id));
+    smooth(root, () => panels.forEach((p) => (p.hidden = p.dataset.panel !== id)));
   };
   btns.forEach((b, i) => {
     b.addEventListener('click', () => select(b.dataset.tab!));
@@ -151,3 +153,5 @@ drawer();
 loops();
 tabs();
 form();
+document.querySelectorAll<HTMLElement>('[data-status]').forEach(status);
+document.querySelectorAll('details').forEach(foldable);

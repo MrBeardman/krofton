@@ -79,6 +79,22 @@ const faqLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {/* between pages: a short fade instead of a flash */}
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation-duration: 90ms;
+        animation-timing-function: ease-out;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @view-transition {
+          navigation: none;
+        }
+      }
+    </style>
     <script is:inline>
       document.documentElement.classList.replace('no-js', 'js');
     </script>
