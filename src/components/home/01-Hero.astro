@@ -1,14 +1,19 @@
 ---
+/** Hero: the building scene, with one real finished job as the proof beside it. */
 import Photo from '../Photo.astro';
 import Icon from '../Icon.astro';
+import Building from './Building.astro';
 import { company, nb } from '../../data/site';
 ---
 
 <section class="kr-hero" aria-labelledby="kr-hero-h">
   <div class="kr-wrap kr-hero__grid">
     <div class="kr-hero__text">
-      <h1 id="kr-hero-h" data-reveal>
-        {nb('Stavební firma pro fasády, rekonstrukce a novostavby v Praze')}
+      <p class="kr-hero__eyebrow" data-reveal>
+        Stavební firma · Praha 5 – Smíchov
+      </p>
+      <h1 id="kr-hero-h" data-reveal style="--d:1">
+        {nb('Fasády, rekonstrukce a novostavby v Praze')}
       </h1>
       <p class="kr-lead" data-reveal style="--d:2">
         {nb(
@@ -24,48 +29,26 @@ import { company, nb } from '../../data/site';
           Poslat poptávku
         </a>
       </div>
-      <p class="kr-hero__where" data-reveal style="--d:5">
-        <Icon name="pin" />
-        <span>
-          {company.street}, {company.city}&nbsp;5 – {company.district}
-        </span>
-      </p>
     </div>
 
-    <figure class="kr-hero__media" data-art>
-      <div class="kr-hero__photo">
-        <Photo
-          name="makovskeho-po-2"
-          alt="Panelový dům v ulici Makovského v Praze po zateplení, s novou fasádou v cihlové, žluté a bílé barvě"
-          sizes="(min-width: 1000px) 52vw, 100vw"
-          eager
-        />
-      </div>
-      {/* Scaffold lines (lešení): standards, ledgers and couplers drawn around the photo */}
-      <svg class="kr-hero__scaffold" viewBox="0 0 600 450" preserveAspectRatio="none" aria-hidden="true">
-        <g fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke">
-          <path data-draw pathLength="1" style="--i:0" d="M-30 112H630" />
-          <path data-draw pathLength="1" style="--i:1" d="M-30 338H630" />
-          <path data-draw pathLength="1" style="--i:2" d="M-14 -30V480" />
-          <path data-draw pathLength="1" style="--i:3" d="M614 -30V480" />
-        </g>
-      </svg>
-      <span class="kr-hero__coupler" data-pop style="--i:4; left: -2.33%; top: 24.9%"></span>
-      <span class="kr-hero__coupler" data-pop style="--i:4; left: 102.33%; top: 24.9%"></span>
-      <span class="kr-hero__coupler" data-pop style="--i:5; left: -2.33%; top: 75.1%"></span>
-      <span class="kr-hero__coupler" data-pop style="--i:5; left: 102.33%; top: 75.1%"></span>
-      <figcaption data-pop style="--i:6">
-        Zateplení fasády, ul. Makovského, Praha
-      </figcaption>
-    </figure>
+    <div class="kr-hero__media" data-reveal style="--d:2">
+      <Building />
+      <a class="kr-hero__job" href="#realizace">
+        <Photo name="makovskeho-po-2" alt="" sizes="96px" eager />
+        <span>
+          <strong>ul. Makovského, Praha</strong>
+          Zateplení fasády bytového domu
+        </span>
+      </a>
+    </div>
   </div>
 </section>
 
 <style is:global>
   .kr-hero {
-    background: linear-gradient(180deg, var(--les) 0%, var(--les) 70%, #2c4c0d 100%);
+    background: radial-gradient(90% 120% at 78% 40%, #3a6213 0%, var(--les) 62%);
     color: var(--bila);
-    padding: clamp(40px, 6vw, 88px) 0 clamp(64px, 8vw, 112px);
+    padding: clamp(40px, 4vw, 64px) 0 clamp(56px, 5vw, 80px);
     overflow: clip;
   }
   .kr-hero__grid {
@@ -75,7 +58,7 @@ import { company, nb } from '../../data/site';
     align-items: center;
   }
   .kr-hero h1 {
-    font-size: clamp(2.75rem, 1.6rem + 4.4vw, 5rem);
+    font-size: clamp(2.5rem, 1.5rem + 3.4vw, 4.25rem);
     line-height: 0.98;
     letter-spacing: -0.015em;
     max-width: 11em;
@@ -90,62 +73,47 @@ import { company, nb } from '../../data/site';
     gap: 12px;
     margin-top: 36px;
   }
-  .kr-hero__where {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 28px;
+  .kr-hero__eyebrow {
+    margin-bottom: 20px;
     color: var(--mech);
-    font-size: 0.9375rem;
+    font-weight: 600;
   }
-  .kr-hero__where svg {
-    width: 18px;
-    height: 18px;
-    flex: none;
-  }
-
   .kr-hero__media {
     position: relative;
-    color: var(--signal);
-    margin: 20px 18px 0;
+    margin-block: -24px;
   }
-  .kr-hero__photo {
-    aspect-ratio: 4 / 3;
-    background: var(--les-2);
-  }
-  .kr-hero__photo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .js .kr-hero__photo img {
-    clip-path: inset(100% 0 0 0);
-    transition: clip-path 1200ms var(--ease-in-out) 100ms;
-  }
-  .js .kr-hero__media.is-in .kr-hero__photo img {
-    clip-path: inset(0 0 0 0);
-  }
-  .kr-hero__scaffold {
+  .kr-hero__job {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-    opacity: 0.85;
-  }
-  .kr-hero__coupler {
-    position: absolute;
-    width: 9px;
-    height: 9px;
-    margin: -4.5px 0 0 -4.5px;
-    background: var(--signal);
-    border-radius: 1px;
-  }
-  .kr-hero__media figcaption {
-    margin-top: 40px;
-    color: var(--mech);
+    left: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 20px 8px 8px;
+    border-radius: 6px;
+    background: var(--bila);
+    color: var(--ink-2);
     font-size: 0.875rem;
+    line-height: 1.35;
+    text-decoration: none;
+    box-shadow: 0 18px 40px -16px rgba(8, 18, 0, 0.7);
+    transition: transform 200ms var(--ease-out);
+  }
+  .kr-hero__job img {
+    width: 84px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+  .kr-hero__job strong {
+    display: block;
+    color: var(--ink);
+    font-size: 1rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .kr-hero__job:hover {
+      transform: translateY(-3px);
+    }
   }
 
   @media (max-width: 999px) {
@@ -153,19 +121,19 @@ import { company, nb } from '../../data/site';
       grid-template-columns: 1fr;
     }
     .kr-hero__media {
-      margin: 8px 16px 0;
+      max-width: 560px;
+      margin: 8px auto 0;
+      width: 100%;
     }
   }
   @media (max-width: 560px) {
+    .kr-hero__job {
+      position: static;
+      margin-top: 20px;
+    }
     .kr-hero__cta .kr-btn {
       width: 100%;
       justify-content: center;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .js .kr-hero__photo img {
-      clip-path: none;
-      transition: none;
     }
   }
 </style>

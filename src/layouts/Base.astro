@@ -96,14 +96,6 @@ const faqLd = {
     <meta property="og:image" content={hero} />
     <meta name="theme-color" content="#26410a" />
     <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
-    <link
-      rel="preload"
-      as="image"
-      type="image/webp"
-      href={u('img/makovskeho-po-2-1200.webp')}
-      imagesrcset={[640, 960, 1200].map((w) => `${u(`img/makovskeho-po-2-${w}.webp`)} ${w}w`).join(', ')}
-      imagesizes="(min-width: 1000px) 52vw, 100vw"
-    />
     <script type="application/ld+json" set:html={JSON.stringify(business)} />
     <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
   </head>

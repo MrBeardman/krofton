@@ -1,0 +1,211 @@
+---
+/**
+ * Hero scene: a panel building in isometric view. Scaffolding goes up, insulation boards in the colours of their
+ * Makovského job land floor by floor, the scaffolding comes down and the windows light up. Then it starts again.
+ * Without JS and under prefers-reduced-motion the finished building shows. Faces are flat rects in a skew matrix.
+ */
+const W = 62;
+const H = 56;
+const FLOORS = 7;
+const brick = '#c9694f';
+const sun = '#e3bd5c';
+const cream = '#ece6c8';
+const left = [brick, sun, brick, cream, cream, brick];
+const right = [brick, cream, brick];
+const faces = [
+  { id: 'l', cols: left, m: 'matrix(1 .5 0 1 68 72)', shade: 0 },
+  { id: 'r', cols: right, m: 'matrix(1 -.5 0 1 440 258)', shade: 0.24 },
+];
+const lit = (c: number, f: number) => (c * 7 + f * 5 + c * f) % 4 < 2;
+const floors = [...Array(FLOORS).keys()];
+const top = (f: number) => (FLOORS - 1 - f) * H;
+---
+
+<svg class="kr-bld" viewBox="-20 -56 740 800" aria-hidden="true" data-building data-loop>
+  <defs>
+    <radialGradient id="kr-bld-glow">
+      <stop offset="0" stop-color="#7fb83f" stop-opacity=".5"></stop>
+      <stop offset="1" stop-color="#7fb83f" stop-opacity="0"></stop>
+    </radialGradient>
+    <linearGradient id="kr-bld-glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5c7c86"></stop>
+      <stop offset="1" stop-color="#2c4148"></stop>
+    </linearGradient>
+  </defs>
+  <ellipse cx="350" cy="400" rx="370" ry="390" fill="url(#kr-bld-glow)"></ellipse>
+  {/* plot */}
+  <path d="M-12 478 254 345 712 574 446 707Z" fill="#3a6216"></path>
+  <path d="M-12 478V492L446 721V707ZM446 707V721L712 588V574Z" fill="#1d3307"></path>
+  <path d="M440 668 24 460 68 438 440 624 626 531 672 554Z" fill="#8f9a7e" opacity=".45"></path>
+  <path d="M440 650 626 557 700 594 514 687Z" fill="#132404" opacity=".35"></path>
+
+  {faces.map((face) => (
+    <g transform={face.m}>
+      <rect width={face.cols.length * W} height={FLOORS * H + 8} fill="#939a90" />
+      {floors.map((f) =>
+        face.cols.map((_, c) => (
+          <>
+            <rect
+              x={c * W}
+              y={top(f)}
+              width={W}
+              height={H}
+              fill={(c + f) % 3 ? '#979e94' : '#8b9288'}
+              stroke="#767d74"
+            />
+            <rect x={c * W + 13} y={top(f) + 13} width={W - 26} height={H - 28} fill="#56626a" />
+          </>
+        )),
+      )}
+      {floors.map((f) =>
+        face.cols.map((col, c) => (
+          <g
+            class="kr-bld__board"
+            style={`--t:${f * 0.8 + (face.id === 'l' ? face.cols.length - c : c + 5) * 0.09 + 0.7}s`}
+          >
+            <rect x={c * W} y={top(f)} width={W + 0.5} height={H + 0.5} fill={col} />
+            <rect x={c * W + 11} y={top(f) + 11} width={W - 22} height={H - 24} fill="#fbfcf8" />
+            <rect x={c * W + 14} y={top(f) + 14} width={W - 28} height={H - 30} fill="url(#kr-bld-glass)" />
+            {lit(c, f) && (
+              <rect
+                class="kr-bld__lit"
+                style={`--t:${(((c * 3 + f * 5) % 9) * 0.16).toFixed(2)}s`}
+                x={c * W + 14}
+                y={top(f) + 14}
+                width={W - 28}
+                height={H - 30}
+                fill="#ffe08a"
+              />
+            )}
+            <path d={`M${c * W + W / 2} ${top(f) + 14}v${H - 30}`} stroke="#fbfcf8" stroke-width="2.5" />
+            <path
+              d={`M${c * W + 9} ${top(f) + H - 12}h${W - 18}`}
+              stroke="#26410a"
+              stroke-opacity=".35"
+              stroke-width="2"
+            />
+          </g>
+        )),
+      )}
+      {/* plinth */}
+      <rect y={FLOORS * H} width={face.cols.length * W} height="9" fill="#3b4238" />
+      {face.shade > 0 && (
+        <rect width={face.cols.length * W} height={FLOORS * H + 9} fill="#0e1c02" opacity={face.shade} />
+      )}
+    </g>
+  ))}
+  {/* roof with parapet */}
+  <path d="M68 72 254 -21 626 165 440 258Z" fill="#e6eadf"></path>
+  <path d="M90 72 254 -10 604 165 440 247Z" fill="#b6beac"></path>
+  <path d="M250 62 290 42 350 72 310 92ZM250 62V36L310 66V92M310 66 350 46V72" fill="#d5dbcb"></path>
+  <path d="M250 36 290 16 350 46 310 66Z" fill="#f4f6ef"></path>
+  <path d="M310 66 350 46V72L310 92Z" fill="#a7b09c"></path>
+
+  {/* scaffolding in front of both faces */}
+  {[
+    { n: left.length, m: 'matrix(1 .5 0 1 44 84)', back: [24, -24] },
+    { n: right.length, m: 'matrix(1 -.5 0 1 464 270)', back: [-24, 0] },
+  ].map((s) => (
+    <g class="kr-bld__scaf" transform={s.m} fill="none" stroke="#f0ff00" stroke-width="2.4">
+      {floors.map((f) => (
+        <g class="kr-bld__lift" style={`--t:${f * 0.8}s; --b:${(FLOORS - f) * 0.16}s`}>
+          {[...Array(s.n + 1).keys()].map((c) => (
+            <path d={`M${c * W} ${top(f) + H + (f ? 0 : 8)}V${top(f) - (f === FLOORS - 1 ? 14 : 0)}`} />
+          ))}
+          <path d={`M-8 ${top(f) + H - 2}H${s.n * W + 8}`} stroke="#c8a15a" stroke-width="6" />
+          <path d={`M-8 ${top(f) + H / 2}H${s.n * W + 8}`} stroke-width="1.6" opacity=".75" />
+          <path d={`M${(f % s.n) * W} ${top(f) + H}l${W} ${-H}`} stroke-width="1.4" opacity=".55" />
+        </g>
+      ))}
+    </g>
+  ))}
+  {/* trees */}
+  {[
+    [80, 560, 1],
+    [150, 604, 0.75],
+    [640, 636, 0.9],
+  ].map(([x, y, k]) => (
+    <g transform={`translate(${x} ${y}) scale(${k})`}>
+      <ellipse cx="6" cy="2" rx="26" ry="9" fill="#132404" opacity=".4" />
+      <path d="M0 0V-30" stroke="#5b4426" stroke-width="5" />
+      <circle cy="-50" r="28" fill="#5f9a23" />
+      <circle cx="-8" cy="-58" r="17" fill="#82bd43" />
+    </g>
+  ))}
+</svg>
+
+<style is:global>
+  .kr-bld {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .kr-bld__scaf {
+    opacity: 1;
+  }
+  .kr-bld__lift {
+    opacity: 0;
+  }
+  .js .kr-bld__board {
+    opacity: 0;
+    translate: 0 -14px;
+    transition:
+      opacity 700ms ease,
+      translate 0s 700ms;
+  }
+  .js .kr-bld__lit {
+    opacity: 0;
+    transition: opacity 600ms ease;
+  }
+  .js .kr-bld__lift {
+    translate: 0 16px;
+    transition:
+      opacity 500ms ease var(--b),
+      translate 500ms var(--ease-out) var(--b);
+  }
+  .js .kr-bld.is-up .kr-bld__lift {
+    opacity: 1;
+    translate: none;
+    transition-delay: var(--t);
+  }
+  .js .kr-bld.is-up .kr-bld__board,
+  .js .kr-bld.is-done .kr-bld__board {
+    opacity: 1;
+    translate: none;
+    transition:
+      opacity 450ms ease var(--t),
+      translate 650ms var(--ease-out) var(--t);
+  }
+  .js .kr-bld.is-done .kr-bld__lit {
+    opacity: 1;
+    transition: opacity 700ms ease calc(var(--t) + 900ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js .kr-bld__board,
+    .js .kr-bld__lit {
+      opacity: 1;
+      translate: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const svg = document.querySelector<SVGElement>('[data-building]');
+  if (svg && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let timer = 0;
+    let running = false;
+    // start bare, build (about 7 s), take the scaffolding down, hold the finished house, start again
+    const step = (phase: number) => {
+      svg.classList.toggle('is-up', phase === 1);
+      svg.classList.toggle('is-done', phase === 2);
+      timer = window.setTimeout(() => step((phase + 1) % 3), [1400, 7600, 11000][phase]);
+    };
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting === running) return;
+      running = e.isIntersecting;
+      clearTimeout(timer);
+      if (running) step(svg.classList.contains('is-done') ? 2 : 1);
+    }).observe(svg);
+  }
+</script>
