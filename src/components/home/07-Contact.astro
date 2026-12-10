@@ -91,14 +91,6 @@ const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&lay
         {nb('Napište, co potřebujete a kde. Podle typu práce poptávku předáme tomu, kdo ji u nás řeší.')}
       </p>
       <form class="kr-form" action={u('api/contact/')} method="post" novalidate data-form>
-        {!formLive && (
-          <p class="kr-form__demo">
-            {nb('V této ukázce webu formulář zatím neodesílá. Zavolejte nám prosím na ')}
-            <a href={company.phoneHref}>{company.phone.replace(/ /g, ' ')}</a>
-            {' nebo napište na '}
-            <a href={`mailto:${company.email}`}>{company.email}</a>.
-          </p>
-        )}
         <fieldset class="kr-form__set" disabled={!formLive}>
           <legend class="kr-sr">Poptávkový formulář</legend>
           <div class="kr-field">
@@ -283,19 +275,6 @@ const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&lay
   }
   .kr-form__set[disabled] * {
     cursor: not-allowed;
-  }
-  .kr-form__demo {
-    margin-bottom: 20px;
-    padding: 12px 14px;
-    border-left: 4px solid var(--zelen);
-    background: var(--bila);
-    font-size: 0.9375rem;
-  }
-  .kr-form__demo a {
-    display: inline-block;
-    padding: 4px 0;
-    color: var(--zelen-ink);
-    font-weight: 600;
   }
   .kr-field-row {
     display: grid;
